@@ -1,0 +1,60 @@
+using FrooxEngine;
+using FrooxEngine.ProtoFlux;
+
+namespace YAP;
+
+public static class Util
+{
+	public enum MatchType { Components, ProtoFlux }
+
+	public struct TypeInfo {
+		public Type type;
+		public string category;
+	}
+
+	// library mapping a type of thing to search for to types matching it
+	public static Dictionary<MatchType, HashSet<TypeInfo>> Library = new Dictionary<MatchType, HashSet<TypeInfo>>();
+
+	public static void InitLibrary()
+	{
+		var t0 = DateTime.UtcNow;
+		var comps = GlobalTypeRegistry.CoreAssemblies
+			.SelectMany(atr => atr.Types)
+			.Where(t => t.IsSubclassOf(typeof(Component)) && !t.IsAbstract)
+			.Select(t => new TypeInfo {
+				type = t,
+				category = (t.GetCustomAttributes(typeof(CategoryAttribute), inherit: true).FirstOrDefault() as CategoryAttribute)?.Paths.First() ?? "Uncategorized"
+			} )
+			.ToLookup(t => t.type.IsSubclassOf(typeof(ProtoFluxNode)));
+		Library[MatchType.Components] = comps[false].ToHashSet();
+		// n.b.: binding version of nodes, not protoflux types. but this is what the browser uses anyway
+		Library[MatchType.ProtoFlux] = comps[true].ToHashSet();
+		ResoniteModLoader.ResoniteMod.Msg($"Time to enumerate types: {(DateTime.UtcNow - t0).TotalMilliseconds}ms");
+	}
+
+	// same algo as cherrypick since I like that algo
+	public static float StringScore(string s, string[] q)
+	{
+		float score = 0;
+		for (int i = 0; i < q.Length; i++) {
+			if (!s.Contains(q[i], StringComparison.OrdinalIgnoreCase)) {
+				return 0;
+			}
+			score = score + q[i].Length / (s.Length + i + 1f);
+		}
+		return score;
+	}
+
+	// find all matches of the query across the match type
+	public static IEnumerable<TypeInfo> FindMatches(string q, MatchType mt, int lim = 50)
+	{
+		var q_s = q.Split(' ');
+		return Library[mt]
+			.Select(t => new { t = t, sc = StringScore(t.type.Name, q_s) })
+			.Where(s => s.sc > 0)
+			.OrderByDescending(s => s.sc)
+			.Select(s => s.t)
+			.Take(lim);
+	}
+
+}

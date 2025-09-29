@@ -47,7 +47,7 @@ public class YAP : ResoniteMod
 	public static void InitMod()
 	{
 		harmony.PatchAll();
-		Engine.Current.RunPostInit(Picker.InitLibrary);
+		Engine.Current.RunPostInit(Util.InitLibrary);
 	}
 
 	/*
@@ -77,7 +77,7 @@ public class YAP : ResoniteMod
 	{
 		config = modInstance.GetConfiguration();
 		harmony.PatchAll();
-		Picker.InitLibrary();
+		Util.InitLibrary();
 	}
 #endif
 

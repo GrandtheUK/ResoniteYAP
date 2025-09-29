@@ -2,7 +2,6 @@ using System.Reflection;
 
 using HarmonyLib;
 using FrooxEngine;
-using FrooxEngine.UIX;
 using Elements.Core;
 
 namespace YAP;
@@ -68,14 +67,8 @@ public static class Patch_SetupUI
 		__instance.BuildUI(null);
 
 		// init picker class
-		var uis = new UIBuilder(searchRoot);
-		var picker = new Picker(____uiRoot, searchRoot, uis, Picker.MatchType.Components, searchbar, onAddPressed, onGenericPressed);
+		var picker = new Picker(____uiRoot, searchRoot, searchbar, onAddPressed, onGenericPressed);
 		____rootPath.OnValueChange += picker.RootPathValueChanged;
-
-		RadiantUI_Constants.SetupEditorStyle(uis, extraPadding: true);
-		uis.Style.TextAlignment = Alignment.MiddleLeft;
-		uis.Style.ButtonTextAlignment = Alignment.MiddleLeft;
-		uis.Style.MinHeight = 32;
 
 		// use data model events so that others can use the picker too
 		searchbar.Text.CaretPosition.OnValueChange += picker.CaretPositionChanged;
