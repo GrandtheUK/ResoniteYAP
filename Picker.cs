@@ -61,16 +61,16 @@ public class Picker
 		}
 
 		// split "base" part from generic part, keeps <>. idk if there's a better way to do this :/
-		string[] s = sf.Value.Split('<', 2, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-		if (s.Length == 0) {
-			return;
-		}
-		if (s.Length == 2) {
-			s[1] = '<' + s[1];
+		string s_b = sf.Value;
+		string? s_g = null;
+		var i = sf.Value.IndexOf('<', StringComparison.Ordinal);
+		if (i != -1) {
+			s_b = sf.Value[..i];
+			s_g = sf.Value[i..].TrimEnd();
 		}
 
 		var doubleTime = YAP.SingleClick.Value ? 0f : 0.35f;
-		foreach (var ti in Util.FindMatches(s[0], matchType)) {
+		foreach (var ti in Util.FindMatches(s_b, matchType)) {
 			var isGeneric = ti.type.IsGenericTypeDefinition;
 			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
 			var pressed = isGeneric ? onGenericPressed : onAddPressed;
@@ -85,13 +85,13 @@ public class Picker
 				} catch (ArgumentException) { continue; }
 
 				// try parsing if there's a <> as part of search
-				if (s.Length == 2) {
-					Type? pt = Util.ParseGenericReal(ti.type, s[1], normRoot.World);
+				if (s_g != null) {
+					Type? pt = Util.ParseGenericReal(ti.type, s_g, normRoot.World);
 					if (pt != null) {
 						col = RadiantUI_Constants.Sub.PURPLE;
 						pressed = onAddPressed;
 						arg = normRoot.World.Types.EncodeType(pt);
-						label = ti.type.Name.Substring(0, ti.type.Name.IndexOf('`')) + s[1];
+						label = ti.type.Name.Substring(0, ti.type.Name.IndexOf('`')) + s_g;
 					}
 				}
 			} else {

@@ -66,7 +66,7 @@ public static class Util
 	{
 		var sg = t.FullName.Substring(0, t.FullName.IndexOf('`')) + s1;
 		Type mt = w.Types.ParseNiceType(sg, allowAmbigious: true);
-		if (mt == null) {
+		if (mt == null || !mt.IsConstructedGenericType) {
 			return null;
 		}
 
