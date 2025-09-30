@@ -23,14 +23,11 @@ public class YAP : ResoniteMod
 
 	//// CONFIG ////
 
-	private static ModConfiguration? config;
+	internal static ModConfiguration? config;
 
 	[AutoRegisterConfigKey]
-	private static readonly ModConfigurationKey<int> ExampleKey = new(
-		"ExampleKey",
-		"Example configuration key",
-		computeDefault: () => 4,
-		valueValidator: (v) => 1 <= v && v <= 9
+	internal static readonly ModConfigurationKey<bool> SingleClick = new(
+		"SingleClick", "Use single click instead of double click for search results."
 	);
 
 	//// INIT ////

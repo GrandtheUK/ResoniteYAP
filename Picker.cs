@@ -55,33 +55,49 @@ public class Picker
 	public void SearchTermChanged(SyncField<string> sf)
 	{
 		searchRoot.DestroyChildren();
-
-		var txt = sf.Value;
-		if (string.IsNullOrWhiteSpace(txt)) {
-			if (searchField.Text.CaretPosition.Value == -1) {
-				SwitchToNorm();
-			}
+		if (sf.Value == null) {
+			SwitchToNorm();
 			return;
 		}
 
-		foreach (var ti in Util.FindMatches(txt, matchType)) {
+		// split "base" part from generic part, keeps <>. idk if there's a better way to do this :/
+		string[] s = sf.Value.Split('<', 2, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+		if (s.Length == 0) {
+			return;
+		}
+		if (s.Length == 2) {
+			s[1] = '<' + s[1];
+		}
+
+		var doubleTime = YAP.SingleClick.Value ? 0f : 0.35f;
+		foreach (var ti in Util.FindMatches(s[0], matchType)) {
 			var isGeneric = ti.type.IsGenericTypeDefinition;
+			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
 			var pressed = isGeneric ? onGenericPressed : onAddPressed;
+			var label = isGeneric ? ReflectionExtensions.GetNiceName(ti.type) : ti.type.Name;
 			string arg;
 
-			// TODO: this isn't robust, needs to match ComponentSelector.BuildUI behavior.
-			// works for all vanilla ones I think? unsure if plugins break it
-			try {
-				arg = isGeneric
-					? Path.Combine(ti.category, ti.type.AssemblyQualifiedName)
-					: normRoot.World.Types.EncodeType(ti.type);
-			} catch (ArgumentException) {
-				continue;
-			}
+			if (isGeneric) {
+				try {
+					// TODO (maybe): this isn't robust, needs to match ComponentSelector.BuildUI behavior.
+					// works for all vanilla ones I think? unsure if plugins break it
+					arg = Path.Combine(ti.category, ti.type.AssemblyQualifiedName);
+				} catch (ArgumentException) { continue; }
 
-			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
-			var label = isGeneric ? ReflectionExtensions.GetNiceName(ti.type) : ti.type.Name;
-			searchUI.Button(label, col, pressed, arg, 0.35f);
+				// try parsing if there's a <> as part of search
+				if (s.Length == 2) {
+					Type? pt = Util.ParseGenericReal(ti.type, s[1]);
+					if (pt != null) {
+						col = RadiantUI_Constants.Sub.PURPLE;
+						pressed = onAddPressed;
+						arg = normRoot.World.Types.EncodeType(pt);
+						label = ti.type.Name.Substring(0, ti.type.Name.IndexOf('`')) + s[1];
+					}
+				}
+			} else {
+				arg = normRoot.World.Types.EncodeType(ti.type);
+			}
+			searchUI.Button(label, col, pressed, arg, doubleTime);
 		}
 	}
 

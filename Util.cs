@@ -1,5 +1,7 @@
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
+using Elements.Core;
+using System.Reflection;
 
 namespace YAP;
 
@@ -48,7 +50,7 @@ public static class Util
 	// find all matches of the query across the match type
 	public static IEnumerable<TypeInfo> FindMatches(string q, MatchType mt, int lim = 50)
 	{
-		var q_s = q.Split(' ');
+		var q_s = q.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 		return Library[mt]
 			.Select(t => new { t = t, sc = StringScore(t.type.Name, q_s) })
 			.Where(s => s.sc > 0)
@@ -57,4 +59,20 @@ public static class Util
 			.Take(lim);
 	}
 
+	public static Type? ParseGenericReal(Type t, string s1)
+	{
+		var sg = t.FullName.Substring(0, t.FullName.IndexOf('`')) + s1;
+		Type mt = NiceTypeParser.TryParse(sg);
+		if (mt == null) {
+			return null;
+		}
+
+		// check if it's a Real Real Generic Type
+		var property = mt.GetProperty("IsValidGenericType", BindingFlags.Static | BindingFlags.Public);
+		if (property != null && !(bool)property.GetValue(null)) {
+			return null;
+		}
+
+		return mt;
+	}
 }
