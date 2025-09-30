@@ -81,6 +81,7 @@ public class Picker
 			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
 			var pressed = isGeneric ? onGenericPressed : onAddPressed;
 			var label = isGeneric ? ReflectionExtensions.GetNiceName(ti.type) : ti.type.Name;
+			long order = 0;
 			string arg;
 
 			if (isGeneric) {
@@ -98,12 +99,13 @@ public class Picker
 						pressed = onAddPressed;
 						arg = normRoot.World.Types.EncodeType(pt);
 						label = ti.type.Name.Substring(0, ti.type.Name.IndexOf('`')) + s_g;
+						order = -1024;
 					}
 				}
 			} else {
 				arg = normRoot.World.Types.EncodeType(ti.type);
 			}
-			searchUI.Button(label, col, pressed, arg, doubleTime);
+			searchUI.Button(label, col, pressed, arg, doubleTime).Slot.OrderOffset = order;
 		}
 
 		});
