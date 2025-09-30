@@ -59,10 +59,10 @@ public static class Util
 			.Take(lim);
 	}
 
-	public static Type? ParseGenericReal(Type t, string s1)
+	public static Type? ParseGenericReal(Type t, string s1, World w)
 	{
 		var sg = t.FullName.Substring(0, t.FullName.IndexOf('`')) + s1;
-		Type mt = NiceTypeParser.TryParse(sg);
+		Type mt = w.Types.ParseNiceType(sg, allowAmbigious: true);
 		if (mt == null) {
 			return null;
 		}

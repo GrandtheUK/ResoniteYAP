@@ -86,7 +86,7 @@ public class Picker
 
 				// try parsing if there's a <> as part of search
 				if (s.Length == 2) {
-					Type? pt = Util.ParseGenericReal(ti.type, s[1]);
+					Type? pt = Util.ParseGenericReal(ti.type, s[1], normRoot.World);
 					if (pt != null) {
 						col = RadiantUI_Constants.Sub.PURPLE;
 						pressed = onAddPressed;
