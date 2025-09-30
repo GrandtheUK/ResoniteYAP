@@ -80,7 +80,8 @@ public class Picker
 			}
 
 			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
-			searchUI.Button(ti.type.Name, col, pressed, arg, 0.35f);
+			var label = isGeneric ? ReflectionExtensions.GetNiceName(ti.type) : ti.type.Name;
+			searchUI.Button(label, col, pressed, arg, 0.35f);
 		}
 	}
 
