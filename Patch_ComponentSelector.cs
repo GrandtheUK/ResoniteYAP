@@ -51,7 +51,7 @@ public static class Patch_SetupUI
 		ui.OverlappingLayout();
 
 		// search results
-		ui.ScrollArea();
+		var scrollRect = ui.ScrollArea();
 		var searchRoot = ui.Root;
 		ui.VerticalLayout(8f);
 		ui.FitContent(FrooxEngine.UIX.SizeFit.Disabled, FrooxEngine.UIX.SizeFit.MinSize);
@@ -73,6 +73,7 @@ public static class Patch_SetupUI
 		// use data model events so that others can use the picker too
 		searchbar.Text.CaretPosition.OnValueChange += picker.CaretPositionChanged;
 		searchbar.Text.Content.OnValueChange += picker.SearchTermChanged;
+		searchbar.Text.Content.OnValueChange += (_) => { scrollRect.NormalizedPosition.Value = new float2(); };
 		var bvs = but_null.Slot.AttachComponent<ButtonValueSet<string>>();
 		bvs.TargetValue.Target = searchbar.Text.Content;
 		____genericType.OnValueChange += picker.GenericTypeChanged;
