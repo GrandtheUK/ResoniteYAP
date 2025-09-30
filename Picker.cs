@@ -43,17 +43,23 @@ public class Picker
 
 	public void SwitchToNorm()
 	{
-		searchRoot.ActiveSelf = false;
+		searchRoot.World.RunSynchronously(delegate {
+			searchRoot.ActiveSelf = false;
+		});
 	}
 
 	public void SwitchToSearch()
 	{
-		searchRoot.ActiveSelf = true;
+		searchRoot.World.RunSynchronously(delegate {
+			searchRoot.ActiveSelf = true;
+		});
 	}
 
 	// data model event handlers (so others can use it too, but this code runs for picker owner)
 	public void SearchTermChanged(SyncField<string> sf)
 	{
+		searchRoot.World.RunSynchronously(delegate {
+
 		searchRoot.DestroyChildren();
 		if (sf.Value == null) {
 			SwitchToNorm();
@@ -99,6 +105,8 @@ public class Picker
 			}
 			searchUI.Button(label, col, pressed, arg, doubleTime);
 		}
+
+		});
 	}
 
 	// changes from -1 to >=0 when text field focused
