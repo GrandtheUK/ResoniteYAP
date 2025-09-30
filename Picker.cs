@@ -8,7 +8,7 @@ public class Picker
 {
 	Slot normRoot;
 	Slot searchRoot;
-	Util.MatchType matchType;
+	Util.MatchType matchType = Util.MatchType.Components;
 	UIBuilder searchUI;
 	TextField searchField;
 
@@ -24,9 +24,6 @@ public class Picker
 		this.searchField = searchField;
 		this.onAddPressed = onAddPressed;
 		this.onGenericPressed = onGenericPressed;
-
-		// default to all comps, changes made via data model events
-		this.matchType = Util.MatchType.Components;
 
 		// setup ui style
 		searchUI = new UIBuilder(searchRoot);
@@ -83,7 +80,7 @@ public class Picker
 			}
 
 			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
-			var b = searchUI.Button(ti.type.Name, col, pressed, arg, 0.35f);
+			searchUI.Button(ti.type.Name, col, pressed, arg, 0.35f);
 		}
 	}
 
