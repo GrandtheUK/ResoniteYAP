@@ -15,6 +15,9 @@ public static class Util
 	}
 
 	// library mapping a type of thing to search for to types matching it
+	// TODO: this is mapped globally across all worlds, when in the future you'll be able to join worlds
+	// without plugin types than what you currently have loaded, so I'll /eventually/ need to make a structure
+	// that allows lookup of what types exist in the world when joining a world
 	public static Dictionary<MatchType, HashSet<TypeInfo>> Library = new Dictionary<MatchType, HashSet<TypeInfo>>();
 
 	public static void InitLibrary()
