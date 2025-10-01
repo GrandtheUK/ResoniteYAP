@@ -27,7 +27,15 @@ public class YAP : ResoniteMod
 
 	[AutoRegisterConfigKey]
 	internal static readonly ModConfigurationKey<bool> SingleClick = new(
-		"SingleClick", "Use single click instead of double click for search results."
+		"SingleClick", "Use single click instead of double click for search results.",
+		computeDefault: () => false
+	);
+
+	[AutoRegisterConfigKey]
+	internal static readonly ModConfigurationKey<int> SearchLimit = new(
+		"SearchLimit", "Amount of search results to show (5-100)",
+		computeDefault: () => 50,
+		valueValidator: (v) => 5 <= v && v <= 100
 	);
 
 	//// INIT ////

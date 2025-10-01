@@ -75,8 +75,8 @@ public class Picker
 			s_g = sf.Value[i..].TrimEnd();
 		}
 
-		var doubleTime = YAP.SingleClick.Value ? 0f : 0.35f;
-		foreach (var ti in Util.FindMatches(s_b, matchType)) {
+		var doubleTime = YAP.config!.GetValue(YAP.SingleClick) ? 0f : 0.35f;
+		foreach (var ti in Util.FindMatches(s_b, matchType, YAP.config!.GetValue(YAP.SearchLimit))) {
 			var isGeneric = ti.type.IsGenericTypeDefinition;
 			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
 			var pressed = isGeneric ? onGenericPressed : onAddPressed;
