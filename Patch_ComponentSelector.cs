@@ -40,10 +40,12 @@ public static class Patch_SetupUI
 		searchbar.Editor.Target.FinishHandling.Value = TextEditor.FinishAction.NullOnWhitespace;
 		ui.Style.FlexibleWidth = -1;
 		ui.Style.MinWidth = 64f;
-		var but_null = ui.Button("∅");
+
+		// null button
+		ui.Button("∅").Slot.AttachComponent<ButtonValueSet<string>>().TargetValue.Target = searchbar.Text.Content;
+
 		ui.Style.MinWidth = -1;
 		ui.Style.MinHeight = -1;
-
 		ui.NestOut();
 		ui.Style.FlexibleHeight = 1f;
 
@@ -70,12 +72,15 @@ public static class Patch_SetupUI
 		var picker = new Picker(____uiRoot, searchRoot, searchbar, onAddPressed, onGenericPressed);
 		____rootPath.OnValueChange += picker.RootPathValueChanged;
 
-		// use data model events so that others can use the picker too
+		// use data model events so that others can use the picker too.
+		// I tested with WeakReferences and there is no need to manually unsubscribe.
+		// the subscription dies with the component selector/picker class, so they do
+		// in fact get properly GC'd
 		searchbar.Text.CaretPosition.OnValueChange += picker.CaretPositionChanged;
 		searchbar.Text.Content.OnValueChange += picker.SearchTermChanged;
-		searchbar.Text.Content.OnValueChange += (_) => { scrollRect.NormalizedPosition.Value = new float2(); };
-		var bvs = but_null.Slot.AttachComponent<ButtonValueSet<string>>();
-		bvs.TargetValue.Target = searchbar.Text.Content;
+		searchbar.Text.Content.OnValueChange += (_) => __instance.World.RunSynchronously(delegate {
+			scrollRect.NormalizedPosition.Value = new float2();
+		});
 		____genericType.OnValueChange += picker.GenericTypeChanged;
 
 		return false;

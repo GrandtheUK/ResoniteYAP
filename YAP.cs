@@ -47,21 +47,6 @@ public class YAP : ResoniteMod
 		Engine.Current.RunPostInit(Util.InitLibrary);
 	}
 
-	/*
-	public static void LibInit()
-	{
-		Util.InitLibrary();
-		Msg("=== Components:");
-		foreach (var t in Util.Library[Util.MatchType.Components]) {
-			Msg(t);
-		}
-		Msg("=== ProtoFlux:");
-		foreach (var t in Util.Library[Util.MatchType.ProtoFlux]) {
-			Msg(t);
-		}
-	}
-	*/
-
 	//// RELOAD ////
 
 #if DEBUG
