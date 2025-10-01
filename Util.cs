@@ -38,6 +38,9 @@ public static class Util
 	}
 
 	// same algo as cherrypick since I like that algo
+	// TODO: maybe experiment with other fuzzy string matchers like fzy
+	// https://github.com/jhawthorn/fzy/blob/master/src/match.c
+	// https://github.com/jhawthorn/fzy.js/blob/main/index.js
 	public static float StringScore(string s, string[] q)
 	{
 		float score = 0;
