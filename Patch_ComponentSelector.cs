@@ -78,7 +78,7 @@ public static class Patch_SetupUI
 		// in fact get properly GC'd
 		searchbar.Text.CaretPosition.OnValueChange += picker.CaretPositionChanged;
 		searchbar.Text.Content.OnValueChange += picker.SearchTermChanged;
-		searchbar.Text.Content.OnValueChange += (_) => __instance.World.RunSynchronously(delegate {
+		searchbar.Text.Content.Changed += (_) => __instance.World.RunSynchronously(delegate {
 			scrollRect.NormalizedPosition.Value = new float2();
 		});
 		____genericType.OnValueChange += picker.GenericTypeChanged;
