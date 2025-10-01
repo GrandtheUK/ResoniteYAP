@@ -54,7 +54,7 @@ public static class Util
 	}
 
 	// find all matches of the query across the match type
-	public static IEnumerable<TypeInfo> FindMatches(string q, MatchType mt, int lim = 50)
+	public static IEnumerable<TypeInfo> FindMatches(string q, MatchType mt, int lim)
 	{
 		var q_s = q.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 		return Library[mt]
