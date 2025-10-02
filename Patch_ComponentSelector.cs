@@ -36,7 +36,7 @@ public static class Patch_SetupUI
 		var hori = ui.HorizontalLayout(8f);
 		ui.Style.MinHeight = 64f;
 		ui.Style.FlexibleWidth = 1f;
-		var searchbar = ui.TextField(defaultText: null, promptText: "<alpha=#77>Search...");
+		var searchbar = ui.TextField(defaultText: null, promptText: "<alpha=#77>Search...", parseRTF: false);
 		searchbar.Editor.Target.FinishHandling.Value = TextEditor.FinishAction.NullOnWhitespace;
 		ui.Style.FlexibleWidth = -1;
 		ui.Style.MinWidth = 64f;
