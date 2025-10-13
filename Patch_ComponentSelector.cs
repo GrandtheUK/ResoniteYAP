@@ -73,9 +73,7 @@ public static class Patch_SetupUI
 		____rootPath.OnValueChange += picker.RootPathValueChanged;
 
 		// use data model events so that others can use the picker too.
-		// I tested with WeakReferences and there is no need to manually unsubscribe.
-		// the subscription dies with the component selector/picker class, so they do
-		// in fact get properly GC'd
+		// no need to unsubscribe since the lifetimes are the same, tested with weakreferences
 		searchbar.Text.CaretPosition.OnValueChange += picker.CaretPositionChanged;
 		searchbar.Text.Content.OnValueChange += picker.SearchTermChanged;
 		searchbar.Text.Content.Changed += (_) => __instance.World.RunSynchronously(delegate {
