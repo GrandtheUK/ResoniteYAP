@@ -7,10 +7,14 @@ namespace YAP;
 
 public static class Util
 {
+	// have to set it here for compilers to be happy and not warn
+	internal static Func<string, Util.MatchType, int, IEnumerable<Util.TypeInfo>> AlgorithmDelegate = FindMatchesFzy;
+
 	public enum MatchType { Components, ProtoFlux }
 
 	public struct TypeInfo {
 		public Type type;
+		public string nameLower;
 		public string category;
 	}
 
@@ -28,6 +32,7 @@ public static class Util
 			.Where(t => t.IsSubclassOf(typeof(Component)) && !t.IsAbstract)
 			.Select(t => new TypeInfo {
 				type = t,
+				nameLower = t.Name.ToLowerInvariant(),
 				category = (t.GetCustomAttributes(typeof(CategoryAttribute), inherit: true).FirstOrDefault() as CategoryAttribute)?.Paths.First() ?? "Uncategorized"
 			} )
 			.ToLookup(t => t.type.IsSubclassOf(typeof(ProtoFluxNode)));
@@ -37,37 +42,9 @@ public static class Util
 		ResoniteModLoader.ResoniteMod.Msg($"Time to enumerate types: {(DateTime.UtcNow - t0).TotalMilliseconds}ms");
 	}
 
-	// same algo as cherrypick since I like that algo
-	// TODO: maybe experiment with other fuzzy string matchers like fzy
-	// https://github.com/jhawthorn/fzy/blob/master/src/match.c
-	// https://github.com/jhawthorn/fzy.js/blob/main/index.js
-	public static float StringScore(string s, string[] q)
-	{
-		float score = 0;
-		for (int i = 0; i < q.Length; i++) {
-			if (!s.Contains(q[i], StringComparison.OrdinalIgnoreCase)) {
-				return 0;
-			}
-			score = score + q[i].Length / (s.Length + i + 1f);
-		}
-		return score;
-	}
-
-	// find all matches of the query across the match type
-	public static IEnumerable<TypeInfo> FindMatches(string q, MatchType mt, int lim)
-	{
-		var q_s = q.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-		return Library[mt]
-			.Select(t => new { t = t, sc = StringScore(t.type.Name, q_s) })
-			.Where(s => s.sc > 0)
-			.OrderByDescending(s => s.sc)
-			.Select(s => s.t)
-			.Take(lim);
-	}
-
 	public static Type? ParseGenericReal(Type t, string s1, World w)
 	{
-		var sg = t.FullName.Substring(0, t.FullName.IndexOf('`')) + s1;
+		var sg = t.FullName!.Substring(0, t.FullName.IndexOf('`')) + s1;
 		Type mt = w.Types.ParseNiceType(sg, allowAmbigious: true);
 		if (mt == null || !mt.IsConstructedGenericType) {
 			return null;
@@ -80,5 +57,40 @@ public static class Util
 		}
 
 		return mt;
+	}
+
+	// same algo as cherrypick
+	public static float StringScoreCherry(string s, string[] q)
+	{
+		float score = 0;
+		for (int i = 0; i < q.Length; i++) {
+			if (!s.Contains(q[i], StringComparison.Ordinal)) {
+				return 0;
+			}
+			score = score + q[i].Length / (s.Length + i + 1f);
+		}
+		return score;
+	}
+
+	public static IEnumerable<TypeInfo> FindMatchesCherryPick(string q, MatchType mt, int lim)
+	{
+		var q_s = q.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		return Library[mt]
+			.Select(t => new { t = t, sc = StringScoreCherry(t.nameLower, q_s) })
+			.Where(s => s.sc > 0)
+			.OrderByDescending(s => s.sc)
+			.Take(lim)
+			.Select(s => s.t);
+	}
+
+	public static IEnumerable<TypeInfo> FindMatchesFzy(string q, MatchType mt, int lim)
+	{
+		var ql = q.ToLowerInvariant();
+		return Library[mt]
+			.Where(t => FzyMatcher.HasMatch(t.nameLower, ql))
+			.Select(t => new { t = t, sc = FzyMatcher.Score(t.type.Name, t.nameLower, q, ql) })
+			.OrderByDescending(s => s.sc)
+			.Take(lim)
+			.Select(s => s.t);
 	}
 }

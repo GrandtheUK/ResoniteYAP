@@ -16,7 +16,7 @@ public class YAP : ResoniteMod
 {
 	public override string Name => "YAP";
 	public override string Author => "yosh";
-	public override string Version => "1.0.0";
+	public override string Version => "1.1.0";
 	public override string Link => "https://git.unix.dog/yosh/ResoniteYAP/";
 
 	private static Harmony harmony = new Harmony("org.yosh.YAP");
@@ -38,7 +38,22 @@ public class YAP : ResoniteMod
 		valueValidator: (v) => 5 <= v && v <= 100
 	);
 
+	[AutoRegisterConfigKey]
+	internal static readonly ModConfigurationKey<MatchAlgo> Algorithm = new(
+		"Algorithm", "Search algorithm to use",
+		computeDefault: () => MatchAlgo.Fzy,
+		valueValidator: (a) => Enum.IsDefined(a)
+	);
+
 	//// INIT ////
+
+	YAP()
+	{
+		Algorithm.OnChanged += (a) => Util.AlgorithmDelegate = (a) switch {
+			MatchAlgo.CherryPick => Util.FindMatchesCherryPick,
+			_ => Util.FindMatchesFzy,
+		};
+	}
 
 	public override void OnEngineInit()
 	{

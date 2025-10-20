@@ -73,10 +73,13 @@ public class Picker
 		if (i != -1) {
 			s_b = sf.Value[..i];
 			s_g = sf.Value[i..].TrimEnd();
+			if (s_g == "<>") {
+				s_g = "<dummy>";
+			}
 		}
 
 		var doubleTime = YAP.config!.GetValue(YAP.SingleClick) ? 0f : 0.35f;
-		foreach (var ti in Util.FindMatches(s_b, matchType, YAP.config!.GetValue(YAP.SearchLimit))) {
+		foreach (var ti in Util.AlgorithmDelegate(s_b, matchType, YAP.config!.GetValue(YAP.SearchLimit))) {
 			var isGeneric = ti.type.IsGenericTypeDefinition;
 			var col = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;
 			var pressed = isGeneric ? onGenericPressed : onAddPressed;
@@ -88,7 +91,7 @@ public class Picker
 				try {
 					// TODO (maybe): this isn't robust, needs to match ComponentSelector.BuildUI behavior.
 					// works for all vanilla ones I think? unsure if plugins break it
-					arg = Path.Combine(ti.category, ti.type.AssemblyQualifiedName);
+					arg = Path.Combine(ti.category, ti.type.AssemblyQualifiedName!);
 				} catch (ArgumentException) { continue; }
 
 				// try parsing if there's a <> as part of search
