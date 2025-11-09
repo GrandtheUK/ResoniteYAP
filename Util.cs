@@ -52,7 +52,7 @@ public static class Util
 
 		// check if it's a Real Real Generic Type
 		var property = mt.GetProperty("IsValidGenericType", BindingFlags.Static | BindingFlags.Public | BindingFlags.FlattenHierarchy);
-		if (property != null && !(bool)property.GetValue(null)) {
+		if (property != null && !(bool)property.GetValue(null)!) {
 			return null;
 		}
 

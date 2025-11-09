@@ -1,7 +1,4 @@
-using Elements.Assets;
-using Elements.Core;
 using FrooxEngine;
-using Renderite.Shared;
 
 using ResoniteModLoader;
 using HarmonyLib;
@@ -16,7 +13,7 @@ public class YAP : ResoniteMod
 {
 	public override string Name => "YAP";
 	public override string Author => "yosh";
-	public override string Version => "1.1.0";
+	public override string Version => typeof(YAP).Assembly.GetName().Version?.ToString() ?? "0.0.0";
 	public override string Link => "https://git.unix.dog/yosh/ResoniteYAP/";
 
 	private static Harmony harmony = new Harmony("org.yosh.YAP");
@@ -26,30 +23,33 @@ public class YAP : ResoniteMod
 	internal static ModConfiguration? config;
 
 	[AutoRegisterConfigKey]
-	internal static readonly ModConfigurationKey<bool> SingleClick = new(
+	internal static readonly ModConfigurationKey<bool> KSingleClick = new(
 		"SingleClick", "Use single click instead of double click for search results.",
 		computeDefault: () => false
 	);
+	internal static bool SingleClick => config!.GetValue(KSingleClick);
 
 	[AutoRegisterConfigKey]
-	internal static readonly ModConfigurationKey<int> SearchLimit = new(
+	internal static readonly ModConfigurationKey<int> KSearchLimit = new(
 		"SearchLimit", "Amount of search results to show (5-100)",
 		computeDefault: () => 50,
 		valueValidator: (v) => 5 <= v && v <= 100
 	);
+	internal static int SearchLimit => config!.GetValue(KSearchLimit);
 
 	[AutoRegisterConfigKey]
-	internal static readonly ModConfigurationKey<MatchAlgo> Algorithm = new(
+	internal static readonly ModConfigurationKey<MatchAlgo> KAlgorithm = new(
 		"Algorithm", "Search algorithm to use",
 		computeDefault: () => MatchAlgo.Fzy,
 		valueValidator: (a) => Enum.IsDefined(a)
 	);
+	internal static MatchAlgo Algorithm => config!.GetValue(KAlgorithm);
 
 	//// INIT ////
 
 	YAP()
 	{
-		Algorithm.OnChanged += (a) => Util.AlgorithmDelegate = (a) switch {
+		KAlgorithm.OnChanged += (a) => Util.AlgorithmDelegate = (a) switch {
 			MatchAlgo.CherryPick => Util.FindMatchesCherryPick,
 			_ => Util.FindMatchesFzy,
 		};
