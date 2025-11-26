@@ -1,3 +1,4 @@
+using Elements.Assets;
 using FrooxEngine;
 using FrooxEngine.UIX;
 using Elements.Core;
@@ -108,7 +109,21 @@ public class Picker
 			} else {
 				arg = normRoot.World.Types.EncodeType(ti.type);
 			}
-			searchUI.Button(label, col, pressed, arg, doubleTime).Slot.OrderOffset = order;
+			label = "<noparse>" + label;
+			Slot button = searchUI.Button(label, col, pressed, arg, doubleTime).Slot;
+			button.AttachComponent<HorizontalLayout>(true, layout => layout.PaddingBottom.Value = layout.PaddingLeft.Value = layout.PaddingRight.Value = layout.PaddingTop.Value = 4 );
+			button.OrderOffset = order;
+			Slot cat = button.AddSlot("Category");
+			cat.AttachComponent<Text>(true,text =>
+			{
+				text.Content.Value = "<align=right>" + ti.category.Replace("ProtoFlux/Runtimes/Execution/Nodes/", "");
+				text.HorizontalAutoSize.Value = text.VerticalAutoSize.Value = true;
+				text.Color.Value = button.Children.First(s => s.Name == "Text").Components.Where(c => c.GetType() == typeof(Text)).Cast<Text>().First().Color.Value;
+				text.AutoSizeMax.Value = 40;
+				text.VerticalAlign.Value = TextVerticalAlignment.Middle;
+			});
+			RectTransform transform = (RectTransform)cat.Components.First(c => c.GetType() == typeof(RectTransform));
+			transform.OffsetMax.Value -= transform.OffsetMin.Value = float2.One * 4;
 		}
 
 		});
